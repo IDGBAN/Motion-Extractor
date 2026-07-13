@@ -12,8 +12,10 @@ Feed it a video, or point it at your webcam, and it hands back a single image: a
 
 - Reads a video file or a live webcam feed
 - Five colormaps to choose from: `jet`, `hot`, `turbo`, `inferno`, `viridis`
-- Optional overlay that lays the heatmap over the first frame of footage
+- Optional overlay that lays the heatmap over the first frame of footage, with a tunable blend (`--overlay-alpha`)
 - Sensitivity you can tune, through `--history` and `--var-threshold`
+- Speed controls for long or high-resolution clips: `--scale` downsizes each frame and `--frame-step` skips frames
+- Optional `--blur` to smooth the finished heatmap
 - Prints progress as it runs, and `Ctrl+C` still saves whatever it has processed so far
 
 ## Install
@@ -21,8 +23,8 @@ Feed it a video, or point it at your webcam, and it hands back a single image: a
 You need Python 3.9 or newer.
 
 ```bash
-git https://github.com/IDGBAN/Motion-Extractor.git
-cd motion-extractor
+git clone https://github.com/IDGBAN/Motion-Extractor.git
+cd Motion-Extractor
 pip install -r requirements.txt
 ```
 
@@ -43,11 +45,21 @@ python Motion_Extractor.py
 # Save an overlay too, and pick a colormap
 python Motion_Extractor.py -i input/my_video.mp4 --overlay --colormap turbo
 
+# Speed up a long, high-res clip: half resolution, every 2nd frame
+python Motion_Extractor.py -i input/my_video.mp4 --scale 0.5 --frame-step 2
+
+# Smooth the heatmap and make the overlay heavier on the heatmap
+python Motion_Extractor.py -i input/my_video.mp4 --overlay --overlay-alpha 0.6 --blur 9
+
 # Custom output path
 python Motion_Extractor.py -i input/my_video.mp4 -o output/my_heatmap.png
 ```
 
 Each run writes to `output/heatmap_<timestamp>.png` unless you say otherwise, so a second run never clobbers the first. For the complete set of flags, run `python Motion_Extractor.py --help`.
+
+## Performance
+
+Processing runs as fast as your machine can decode and analyze frames — it is not tied to the video's playback speed. The live preview window is redrawn at a capped rate so it never throttles the work; for the last bit of speed on long clips you can skip it entirely with `--no-preview`, and combine `--scale 0.5` (process at half resolution) with `--frame-step 2` (analyze every other frame) for a large additional speedup.
 
 ## Sample video
 
