@@ -2,11 +2,18 @@ import argparse
 import datetime
 import os
 import sys
+import time
 
 import cv2
 import numpy as np
 
 DEFAULT_OUTPUT_DIR = "output"
+
+# The preview is only for a human to watch, so redraw it at most this many times
+# per second. Calling imshow/waitKey on every frame pumps the GUI event loop and
+# throttles processing to roughly the video's own frame rate; capping the redraw
+# rate keeps the window smooth while letting the loop run full speed.
+PREVIEW_FPS = 30
 
 COLORMAPS = {
     "jet": cv2.COLORMAP_JET,
@@ -161,6 +168,10 @@ def main():
 
     print("Processing video... (Ctrl+C or Q to stop early and save what you have)")
 
+    window_title = "Webcam (Press Q to stop)" if is_webcam else "Preview (Press Q to stop)"
+    preview_interval = 1.0 / PREVIEW_FPS
+    last_preview = 0.0
+
     def process_frame(frame):
         nonlocal frame_count
         fgmask = fgbg.apply(frame)
@@ -186,10 +197,12 @@ def main():
             process_frame(frame)
 
             if not args.no_preview:
-                window_title = "Webcam (Press Q to stop)" if is_webcam else "Preview (Press Q to stop)"
-                cv2.imshow(window_title, frame)
-                if cv2.waitKey(1) & 0xFF == ord("q"):
-                    break
+                now = time.monotonic()
+                if now - last_preview >= preview_interval:
+                    last_preview = now
+                    cv2.imshow(window_title, frame)
+                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                        break
 
             if not is_webcam and frame_count % 100 == 0:
                 if total_frames:
