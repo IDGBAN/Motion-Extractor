@@ -17,8 +17,11 @@ def main():
     radii = rng.integers(15, 35, size=num_shapes)
     colors = rng.integers(60, 255, size=(num_shapes, 3)).tolist()
 
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     writer = cv2.VideoWriter(OUTPUT_PATH, fourcc, FPS, (WIDTH, HEIGHT))
+    if not writer.isOpened():
+        raise SystemExit(f"Error: could not open {OUTPUT_PATH} for writing.")
 
     total_frames = FPS * DURATION_SECONDS
     for _ in range(total_frames):
